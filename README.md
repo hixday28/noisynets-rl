@@ -4,7 +4,7 @@
 
 Тема: «Применение нейронных сетей с параметрическим шумом (NoisyNets) в задачах обучения с подкреплением».
 
-[Итоговая РПЗ](reports/РПЗ_Горбунов_МГМО_NoisyNets_итоговая.docx) · [Повторная серия CartPole](notebooks/04_cartpole.ipynb) · [Исходная серия A3C/PPO](notebooks/03_all_models.ipynb) · [Исходная серия DQN](notebooks/02_final_study.ipynb)
+[Итоговая РПЗ](reports/РПЗ_Горбунов_МГМО_NoisyNets_итоговая.docx) · [Итоговый ноутбук](notebooks/noisynets_cartpole_final.ipynb)
 
 Реализованы и объяснены DQN, A3C, PPO и их шумовые варианты. Проверены независимый и факторизованный гауссовский шум, динамика σ, скорость достижения порога и стабильность. Выполнены 200 обучений в исходных сериях и 100 обучений в повторных сериях CartPole. Сохранены модели, настройки и оценки.
 
@@ -161,10 +161,10 @@ python -m noisynets.final_analysis --results results/final --out results/final_a
 python -m noisynets.policy_analysis
 ```
 
-Ноутбук исходной серии A3C/PPO повторно оценивает 120 сохранённых моделей на 9600 эпизодах. Ноутбук DQN проверяет 80 моделей и 4200 эпизодов. Все награды, длины и признаки завершения совпали.
+Итоговый ноутбук объединяет исходные серии DQN и A3C/PPO, повторное обучение на CartPole и остановку DQN по валидации. При выполнении проверяются 300 сохранённых моделей на 20 700 эпизодах. Оценка сравнивает награды, длины и признаки завершения с журналами.
 
 ```bash
-python scripts/execute_notebook.py notebooks/03_all_models.ipynb
+python scripts/execute_notebook.py notebooks/noisynets_cartpole_final.ipynb
 ```
 
 Для интерактивного открытия подходит VS Code или отдельно установленный JupyterLab. Повторная оценка моделей и повторное обучение — разные проверки: выполнение ноутбука не обучает заново все модели.
@@ -195,7 +195,8 @@ python -m noisynets.evaluate_policy results/cartpole_ppo_final/noisy_ppo_factori
 src/noisynets/                  слои, replay, обучение, оценка, анализ
 configs/final_study.json        протокол основной серии и абляций
 scripts/run_final_study.py      запуск всех 80 обучений
-notebooks/03_all_models.ipynb    все модели индивидуального задания
+notebooks/noisynets_cartpole_final.ipynb итоговый ноутбук со всеми сериями
+notebooks/03_all_models.ipynb    исходная серия A3C/PPO
 notebooks/02_final_study.ipynb   подробная серия DQN
 configs/policy_study.json       120 запусков A3C/PPO
 results/policy/                модели и журналы A3C/PPO
