@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from docx import Document
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX, WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
@@ -183,16 +183,10 @@ def main():
         para.paragraph_format.space_before=Pt(5);para.paragraph_format.space_after=Pt(5)
 
     heading('РЕФЕРАТ', 0, include=False)
-    count_para = p()
-    def count_run(value):
-        run = count_para.add_run(str(value)); run.font.highlight_color = WD_COLOR_INDEX.YELLOW
-    count_para.add_run('Расчетно-пояснительная записка содержит ')
     pages=int(page_map.get('physical_pages',1))
     page_word=('страницу' if pages%10==1 and pages%100!=11 else
                'страницы' if pages%10 in [2,3,4] and pages%100 not in [12,13,14] else 'страниц')
-    count_run(pages); count_para.add_run(' '+page_word+', ')
-    count_run(12); count_para.add_run(' рисунков, '); count_run(18); count_para.add_run(' таблиц, ')
-    count_run(14); count_para.add_run(' источников.')
+    p(f'Расчетно-пояснительная записка содержит {pages} {page_word}, 12 рисунков, 15 таблиц, 14 источников.')
     block('''ОБУЧЕНИЕ С ПОДКРЕПЛЕНИЕМ, ГЛУБОКОЕ ОБУЧЕНИЕ, DQN, NOISYNETS, ПАРАМЕТРИЧЕСКИЙ ШУМ, ИССЛЕДОВАНИЕ СРЕДЫ, PYTORCH.
 
 Работа посвящена применению нейронных сетей с параметрическим шумом в задачах обучения с подкреплением. Объект исследования – агент, обучающийся управлению динамической системой по сигналу награды. Предмет исследования – влияние обучаемого шума в сетях ценности и политики на качество управления и использование переходов среды.
@@ -594,7 +588,7 @@ NoisyLinear требует хранения μ, σ и буферов шума. �
 
 Для новой задачи целесообразно сохранять базовый DQN, несколько seed и одинаковый бюджет до сравнения настроек шума. Выбор σ₀ по одному удачному обучению может отражать случайную траекторию. Представленная серия дает проверяемый пример такого сравнения, но не готовую универсальную настройку.
 
-Воспроизведение организовано на двух уровнях: повторный анализ опубликованных журналов и новый запуск всей серии в отдельном каталоге. Чекпойнты сохраняют веса и конфигурацию, но не состояние оптимизатора и replay; они предназначены для оценки, а не продолжения прерванного обучения. Команды приведены в приложении А.''')
+Воспроизведение организовано на двух уровнях: повторный анализ опубликованных журналов и новый запуск всей серии в отдельном каталоге. Чекпойнты сохраняют веса и конфигурацию, но не состояние оптимизатора и replay; они предназначены для оценки, а не продолжения прерванного обучения. Команды приведены в README репозитория.''')
     heading('8 Повторное обучение на CartPole', 1, True)
     heading('8.1 Диагностика и протокол', 2)
     block('''В исходной серии на CartPole выполнены 20 запусков DQN и 60 запусков A3C/PPO. У A3C/PPO стохастическая валидация ни разу не достигла 475. DQN с seed 105 достиг 500 на 10 000 шагах и завершил обучение с валидационным возвратом 122,9.''')
@@ -674,48 +668,13 @@ NoisyLinear требует хранения μ, σ и буферов шума. �
         '10. PyTorch. NoisyLinear. TorchRL Documentation [Электронный ресурс]. URL: https://docs.pytorch.org/rl/stable/_modules/torchrl/modules/models/exploration.html (дата обращения: 16.11.2026).',
         '11. Mnih V., Kavukcuoglu K., Silver D. et al. Human-level control through deep reinforcement learning // Nature. 2015. Vol. 518. P. 529–533. DOI: 10.1038/nature14236. URL: https://www.nature.com/articles/nature14236 (дата обращения: 16.11.2026).',
         '12. Mnih V., Badia A. P., Mirza M. et al. Asynchronous Methods for Deep Reinforcement Learning // Proceedings of ICML. 2016. Vol. 48. P. 1928–1937. URL: https://arxiv.org/abs/1602.01783 (дата обращения: 17.11.2026).',
-        '13. Schulman J., Wolski F., Dhariwal P. et al. Proximal Policy Optimization Algorithms. 2017. URL: https://arxiv.org/abs/1707.06347 (дата обращения: 17.11.2026).',
-        '14. Schulman J., Moritz P., Levine S. et al. High-Dimensional Continuous Control Using Generalized Advantage Estimation // International Conference on Learning Representations. 2016. URL: https://arxiv.org/abs/1506.02438 (дата обращения: 17.11.2026).']
+        '13. Schulman J., Wolski F., Dhariwal P. et al. Proximal Policy Optimization Algorithms. 2017. URL: https://arxiv.org/abs/1707.06347 (дата обращения: 01.11.2026).',
+        '14. Schulman J., Moritz P., Levine S. et al. High-Dimensional Continuous Control Using Generalized Advantage Estimation // International Conference on Learning Representations. 2016. URL: https://arxiv.org/abs/1506.02438 (дата обращения: 01.11.2026).']
     for text in source_refs:
         para = p(text.replace('\u200b', '').replace('/', '/\u200b').replace('https:/\u200b/\u200b', 'https://'))
         para.paragraph_format.first_line_indent = Cm(-0.75); para.paragraph_format.left_indent = Cm(1.25)
-    heading('ПРИЛОЖЕНИЕ А', 0, True)
-    heading('Воспроизведение и исходные результаты', 0, False, False)
-    block('''Для анализа нужно клонировать репозиторий и установить зависимости. Ноутбук 04_cartpole.ipynb посвящен повторной серии. Исходные серии представлены в 02_final_study.ipynb и 03_all_models.ipynb. Рекомендуется Python 3.12, точные версии находятся в requirements-lock.txt.''')
-    for command in [
-        'git clone https://github.com/hixday28/noisynets-rl.git',
-        'cd noisynets-rl', 'python3.12 -m venv .venv', 'source .venv/bin/activate',
-        'python -m pip install -r requirements-lock.txt', 'python -m pip install --no-deps -e .',
-        'python -m pytest -q', 'python -m noisynets.final_analysis',
-        'python -m noisynets.policy_analysis',
-        'python scripts/analyze_cartpole.py',
-        'python scripts/verify_cartpole.py --workers 2',
-        'python scripts/analyze_cartpole_stopping.py --verify',
-        'python scripts/execute_notebook.py notebooks/04_cartpole.ipynb']:
-        para = p(command); para.paragraph_format.first_line_indent = Cm(0)
-        para.paragraph_format.space_after = Pt(0)
-    block('''Для нового обучения задается отдельный каталог. При четырех параллельных процессах каждый использует один поток PyTorch. Опубликованные результаты не перезаписываются:''')
-    para = p('python scripts/run_final_study.py --workers 4 --out results/reproduced-final')
-    para.paragraph_format.first_line_indent = Cm(0)
-    para = p('python scripts/run_policy_study.py --workers 2 --out results/reproduced-policy')
-    para.paragraph_format.first_line_indent = Cm(0)
-    block('''Манифесты исходных серий: configs/final_study.json и configs/policy_study.json. Манифесты повторной серии находятся в configs/cartpole_*. Сохраненные модели, параметры запуска и журналы находятся в results/cartpole_*_final. Команды повторного обучения приведены в README репозитория. Порядок асинхронных обновлений A3C зависит от планировщика потоков.''')
-    for ek, env in [('cartpole', 'CartPole'), ('acrobot', 'Acrobot')]:
-        table('Отложенные возвраты по seed ' + env + ' в исходной серии',
-              ['Seed', 'DQN', 'NoisyNet', 'NoisyNet с шумом'], [
-                  [str(seed)] + [f(next(r for r in runs if r['environment'] == ek and r['condition'] == ck and int(r['seed']) == seed)[metric])
-                                 for ck, metric in [('dqn', 'final_mean'), ('noisy', 'final_mean'), ('noisy', 'stochastic_mean')]]
-                  for seed in range(100, 110)], [2.2, 4.6, 4.6, 5.6], keep_together=True)
-    table('Файлы результата одного обучения', ['Файл', 'Содержимое'], [
-        ['config.json', 'Полные параметры запуска'],
-        ['metadata.json', 'Версии, commit, SHA-256, число обновлений'],
-        ['episodes.csv / updates.csv', 'Эпизоды обучения и диагностика loss'],
-        ['evaluations.csv', 'Начальная и контрольные оценки, σ'],
-        ['final_returns.json', 'Награды всех отложенных эпизодов'],
-        ['final_episode_details.json', 'Seed, длины, terminated и truncated'],
-        ['model.pt / COMPLETE', 'Веса последней модели / маркер завершения']], [7.2, 9.8])
     end = OxmlElement('w:bookmarkEnd'); end.set(qn('w:id'), '999'); doc.paragraphs[-1]._p.append(end)
-    assert figure_count == 12 and table_count == 18
+    assert figure_count == 12 and table_count == 15 and len(source_refs) == 14
 
     previous = toc_anchor
     for index, (text, level, name) in enumerate(toc):

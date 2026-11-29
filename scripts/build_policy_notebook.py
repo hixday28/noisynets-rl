@@ -17,14 +17,6 @@ md('''
 
 Курсовая работа по МГМО. Горбунов Иван Олегович, ИУ6-74б.
 Руководитель — Кудрявцев Сергей Александрович.
-
-Ноутбук закрывает модели индивидуального задания: Noisy-DQN без ε-жадного
-выбора, Noisy-A3C, Noisy-PPO, независимый и факторизованный шум, динамику σ,
-скорость и стабильность обучения. Подробная серия DQN сохранена в
-`02_final_study.ipynb`. Здесь подробно проверяется дополнительная серия A3C/PPO.
-
-Всего без пилота: 200 обучений, 26 млн переходов. Из них 120 обучений и 15 млн
-переходов относятся к A3C/PPO. Ни один запуск не исключается по награде.
 '''),
 code('''
 import json
@@ -70,14 +62,14 @@ settings = pd.DataFrame(manifest['environments'][0]['conditions'])
 settings['learning_rate'] = settings['learning_rate'].map(lambda rate: f'{rate:.5f}')
 display(settings)
 '''),
-md(r'''
+md('''
 ## 2. Что реализовано
 
-**DQN** обучает Q-функцию по replay и target network. Его поведение ε-жадное.
-В **Noisy-DQN** выбор действия жадный относительно возмущённой Q-функции,
+DQN обучает Q-функцию по replay и target network. Его поведение ε-жадное.
+В Noisy-DQN выбор действия жадный относительно возмущённой Q-функции,
 а параметры μ и σ обучаются совместно. Исходные 80 запусков не изменены.
 
-**A3C** использует четыре конкурентных actor-learner с собственными средами
+A3C использует четыре конкурентных actor-learner с собственными средами
 и локальными сетями. После копирования общих параметров каждый независимо
 собирает rollout до 20 шагов, строит n-step-возврат и градиент actor/critic.
 Только копирование и применение Adam атомарны. Пока поток считает градиент,
@@ -90,19 +82,12 @@ md(r'''
 есть entropy bonus β=0,01, у Noisy-A3C β=0. Sampling действий сохраняется.
 В Noisy-A3C одна реализация шума фиксирована на rollout и обратный проход.
 
-**PPO** собирает данные четырёх сред, затем выполняет четыре эпохи по minibatch64.
+PPO собирает данные четырёх сред, затем выполняет четыре эпохи по minibatch64.
 Применяются GAE(λ=0,95), clip0,2 и ограничение нормы градиента0,5.
-В **Noisy-PPO** старая и текущая вероятность условны на одинаковом ε:
-
-\[
-\rho_t(\theta,\varepsilon)=
-\frac{\pi_\theta(a_t\mid s_t,\varepsilon)}
-{\pi_{old}(a_t\mid s_t,\varepsilon)}.
-\]
-
-Распределение ε при начале rollout не зависит от θ. Его плотность сокращается
-в отношении правдоподобий всей траектории вместе с ε. PPO использует условное
-отношение вероятностей действия при заданных состоянии и ε.
+В Noisy-PPO при начале rollout шум ε выбирается из фиксированного распределения.
+Его плотность сокращается в отношении правдоподобий всей траектории вместе с ε.
+PPO вычисляет отношение вероятностей действия в текущей и старой политике
+при одном состоянии и одной реализации ε.
 Шум сохраняется до завершения всех эпох данного rollout. До первого
 обновления код проверяет log-ratio≈0. Коэффициенты μ и σ при оптимизации меняются.
 Noisy-PPO — описанная здесь интеграция для курсовой, а не модель из статьи2018г.
@@ -239,16 +224,6 @@ for row in summary['comparisons']:
     conclusions.append(f"{row['environment']}, {LABELS[row['condition']]}: Δ={row['mean_difference']:.2f}, "
                        f"95%[{row['ci95_low']:.2f};{row['ci95_high']:.2f}]; {outcome}.")
 display(Markdown((chr(10)*2).join(conclusions)))
-'''),
-md('''
-## Источники
-
-1. Fortunato et al. [Noisy Networks for Exploration](https://arxiv.org/abs/1706.10295).
-2. Mnih et al. [Asynchronous Methods for Deep Reinforcement Learning](https://arxiv.org/abs/1602.01783).
-3. Schulman et al. [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
-4. Schulman et al. [Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438).
-5. Farama Foundation. [CartPole](https://gymnasium.farama.org/environments/classic_control/cart_pole/),
-   [Acrobot](https://gymnasium.farama.org/environments/classic_control/acrobot/).
 ''')]
 
 if __name__=='__main__':
